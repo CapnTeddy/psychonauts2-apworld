@@ -1,6 +1,6 @@
 import re
 
-with open('../items.py', 'r') as file:
+with open('./items.py', 'r') as file:
     lines = file.readlines()
 
 with open('ap_item_map.lua', 'w') as out:
@@ -18,7 +18,7 @@ with open('ap_item_map.lua', 'w') as out:
                 
     out.write("}\nreturn AP_Item_Map")
 
-with open('../locations.py', 'r') as file2:
+with open('./locations.py', 'r') as file2:
     lines2 = file2.readlines()
 
 with open('ap_loc_map.lua', 'w') as out:

@@ -2,7 +2,7 @@ import pandas as pd
 
 def run_sanity_check():
     # Target the exact Excel file we've been working with
-    file_path = "../Sheets/Psychonauts 2 Items_Checks with Actors and Component Paths.xlsx"
+    file_path = "./Sheets/Psychonauts 2 Items_Checks with Actors and Component Paths.xlsx"
     
     print("Loading Psychonauts 2 AP Data...")
     try:
@@ -59,7 +59,7 @@ def run_sanity_check():
         
         # Export a CSV so you can easily track and fix them
         report_df = pd.DataFrame(missing_requirements)
-        report_df.to_csv("../Sheets/Failed_Logic_Report.csv", index=False)
+        report_df.to_csv("./Sheets/Failed_Logic_Report.csv", index=False)
         print("A detailed breakdown has been saved to 'Failed_Logic_Report.csv'.")
         print(f"❌ WARNING: Found {len(missing_requirements)} orphaned requirements!")
         print("-" * 60)

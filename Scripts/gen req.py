@@ -1,13 +1,13 @@
 import pandas as pd
 
-EXCEL_FILE = "../Sheets/Psychonauts 2 Items_Checks with Actors and Component Paths.xlsx"
+EXCEL_FILE = "./Sheets/Psychonauts 2 Items_Checks with Actors and Component Paths.xlsx"
 
 def generate_requirements(xls):
     print("Generating requirements_data.py")
     df_checks = pd.read_excel(xls, sheet_name='Psychonauts_2_Check_List')
     df_figments = pd.read_excel(xls, sheet_name='Psychonauts_2_FigmentCheck_List')
     
-    with open("../requirements_data.py", "w") as f:
+    with open("./requirements_data.py", "w") as f:
         f.write("# Auto-generated logic requirements\n\n")
         f.write("location_requirements = {\n")
         

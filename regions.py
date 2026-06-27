@@ -1,13 +1,18 @@
+from __future__ import annotations
 from BaseClasses import MultiWorld, Region, Entrance, Location
 from worlds.generic.Rules import set_rule
 from .locations import location_table
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .world import Psychonauts2World
 
 LEVEL_CONNECTIONS = {
     "Motherlobe": "Intern Sticker",
     "Loboto's Labrynth": "Loboto's Labrynth Access",
     "Hollis' Classroom": "Hollis' Classroom Access",
     "Hollis' Hot Streak": "Hollis' Hot Streak Access",
-    "Quarry": "Thinkerprint Full Access",
+    "Quarry": "Intern Sticker",
     "Questionable Area": "Questionable Area Access",
     "Compton's Cookoff": "Compton's Cookoff Access",
     "Ford's Follicles": "Ford's Follicles Access",
@@ -39,13 +44,13 @@ FIGMENT_MAPPING = {
     "GRIS": "Fatherland Follies"
 }
 
-# Any loose regions in your checks sheet that aren't in the main sequence
 EXTRA_REGIONS = ["Shop", "Global"]
 
-def create_regions(multiworld: MultiWorld, player: int):
+def create_regions(world):
     # create regions
     created_regions = {}
-    
+    player = world.player
+    multiworld = world.multiworld
     # create starting point
     # add starting point to multiworld
     menu_region = Region("Menu", player, multiworld)
@@ -104,6 +109,10 @@ def create_regions(multiworld: MultiWorld, player: int):
 
     # assign locations to regions
     for loc_name, loc_data in location_table.items():
+        if loc_data.type == "figment" and not world.options.include_figments.value:
+            continue
+        if loc_data.type == "psi card" and not world.options.include_psi_cards.value:
+            continue
         if loc_data.region in created_regions:
             region_obj = created_regions[loc_data.region]
             loc = Location(player, loc_data.loc_name, loc_data.code, region_obj)

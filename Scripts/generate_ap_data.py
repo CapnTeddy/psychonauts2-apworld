@@ -1,7 +1,7 @@
 import pandas as pd
 
 # --- CONFIGURATION ---
-MASTER_EXCEL_FILE = "../Sheets/Psychonauts 2 Items_Checks with Actors and Component Paths.xlsx" # Update this to your exact Excel file name
+MASTER_EXCEL_FILE = "./Sheets/Psychonauts 2 Items_Checks with Actors and Component Paths.xlsx" # Update this to your exact Excel file name
 SHEET_ITEMS = "Psychonauts_2_Item_List"
 SHEET_CHECKS = "Psychonauts_2_Check_List"
 SHEET_FIGMENTS = "Psychonauts_2_FigmentCheck_List"
@@ -39,12 +39,13 @@ def generate_items() -> int:
         
     current_id = BASE_ID
     
-    with open("../items.py", "w", encoding="utf-8") as f:
+    with open("./items.py", "w", encoding="utf-8") as f:
         f.write("from typing import Dict, NamedTuple\n")
         f.write("from BaseClasses import ItemClassification\n\n")
         f.write("class ItemData(NamedTuple):\n")
         f.write("    code: int\n")
         f.write("    classification: ItemClassification = ItemClassification.filler\n")
+        f.write("    type: str\n")
         f.write("    max_quantity: int = 1\n")
         f.write("    item_path: str = \"null\"\n\n")
         f.write("item_table: Dict[str, ItemData] = {\n")
@@ -61,14 +62,14 @@ def generate_items() -> int:
             # case insensitive classification matching
             item_type_raw = str(row.get('Item Class', 'normal')).strip().lower()
             classification = CLASSIFICATION_MAP.get(item_type_raw, "ItemClassification.filler")
-            
+            type = safe_str(row.get('Item Type'))
             try:
                 raw_qty = row.get('Max_Quantity')
                 max_quantity = int(raw_qty) if pd.notna(raw_qty) and str(raw_qty).strip() != "" else 1
             except ValueError:
                 max_quantity = 1
                 
-            f.write(f'    "{name}": ItemData({current_id}, {classification}, {max_quantity}, "{path}"),\n')
+            f.write(f'    "{name}": ItemData({current_id}, {classification}, "{type}", {max_quantity}, "{path}"),\n')
             current_id += 1
             
         f.write("}\n")
@@ -84,11 +85,12 @@ def generate_locations(starting_id: int):
     
     current_id = starting_id
     
-    with open("../locations.py", "w", encoding="utf-8") as f:
+    with open("./locations.py", "w", encoding="utf-8") as f:
         f.write("from typing import Dict, NamedTuple\n\n")
         f.write("class LocationData(NamedTuple):\n")
         f.write("    code: int\n")
         f.write("    loc_name: str\n")
+        f.write("    type: str\n")
         f.write("    region: str\n")
         f.write("    path: str\n\n")
         f.write("location_table: Dict[str, LocationData] = {\n")
@@ -100,13 +102,14 @@ def generate_locations(starting_id: int):
                 
             check_name = safe_str(row.get('Check'))
             loc_name = safe_str(row.get('Name'))
+            type = safe_str(row.get('Check Type'))
             region = safe_str(row.get('Location'))
             check_path = safe_str(row.get('Actor Path'))
             
             if not is_valid_path(check_path):
                 continue
             
-            f.write(f'    "{check_name}": LocationData({current_id}, "{loc_name}", "{region}", "{check_path}"),\n')
+            f.write(f'    "{region} - {loc_name}": LocationData({current_id}, "{check_name}", "{type}", "{region}", "{check_path}"),\n')
             current_id += 1
             
         f.write("\n    # --- Figment Checks ---\n")
@@ -116,13 +119,14 @@ def generate_locations(starting_id: int):
                 
             check_name = safe_str(row.get('Name'))
             loc_name = safe_str(row.get('Name'))
+            type = safe_str(row.get('Check Type'))
             region = safe_str(row.get('Level'))
             check_path = safe_str(row.get('Actor Path'))
             
             if not is_valid_path(check_path):
                 continue
             
-            f.write(f'    "{check_name}": LocationData({current_id}, "{loc_name}", "{region}", "{check_path}"),\n')
+            f.write(f'    "{check_name}": LocationData({current_id}, "{check_name}", "{type}", "{region}", "{check_path}"),\n')
             current_id += 1
             
         f.write("}\n")
